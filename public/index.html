@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/extras.css">
   <link rel="stylesheet" href="/app-promo.css">
   <link rel="stylesheet" href="/market.css">
+  <link rel="stylesheet" href="/trading.css">
   <link rel="stylesheet" href="/captcha.css">
   <link rel="stylesheet" href="/identity.css">
   <link rel="stylesheet" href="/support.css">
@@ -24,6 +25,7 @@
   <script src="/admin.js" defer></script>
   <script src="/partner.js" defer></script>
   <script src="/app.js" defer></script>
+  <script type="module" src="/trading.js"></script>
 </head>
 <body>
   <div class="notice-bar"><span class="live-dot"></span> 디지털 자산 시장 정보와 상담을 한 곳에서 <span class="notice-sep">·</span> <strong>RKX Cryptocurrency exchange</strong></div>
@@ -31,7 +33,7 @@
     <div class="header-inner wrap">
       <a class="brand" href="#home" data-view="home" aria-label="RKX 홈"><img class="brand-icon" src="/assets/rkx-logo-v2.png" alt=""><span class="brand-type"><span class="brand-mark">R<span>K</span>X</span><span class="brand-sub">Cryptocurrency exchange</span></span></a>
       <nav class="main-nav" aria-label="주 메뉴">
-        <button data-view="market">시세</button><button data-view="consult">상담센터</button><button data-view="process">서비스 안내</button><button type="button" disabled aria-label="공지사항 준비 중">공지사항</button>
+        <button data-view="trade">거래</button><button data-view="assets">자산</button><button data-view="market">시세</button><button data-view="consult">상담센터</button><button data-view="process">서비스 안내</button><button type="button" disabled aria-label="공지사항 준비 중">공지사항</button>
       </nav>
       <div class="header-actions" id="headerActions"><button class="text-button" data-modal="login">로그인</button><button class="button button-dark small" data-modal="register">회원가입</button></div>
       <button class="menu-button" id="menuButton" aria-label="메뉴 열기" aria-expanded="false">☰</button>
@@ -88,8 +90,9 @@
     </section>
 
     <section class="view market-page" id="view-market">
-      <div class="market-subnav"><div class="wrap"><strong>RKX MARKET</strong><span>빗썸 공개 시세 기반 · 거래 기능 없음</span><button data-view="consult">시세 상담 신청</button></div></div>
+      <div class="market-subnav"><div class="wrap"><strong>RKX MARKET</strong><span>빗썸 공개 시세 · BTC 모의거래</span><button data-view="consult">시세 상담 신청</button></div></div>
       <div class="market-workspace wrap">
+        <div class="paper-intro trade-only"><small>SPOT TRADING</small><h1>비트코인 모의거래</h1></div>
         <div class="exchange-layout">
           <div class="exchange-main">
             <section class="exchange-overview">
@@ -101,17 +104,56 @@
             <div class="exchange-lower"><section class="market-data-card"><div class="data-card-head"><h2>호가</h2><span id="orderbookUpdated">—</span></div><div class="data-table-head"><span>가격(KRW)</span><span>잔량</span><span>구분</span></div><div id="orderbookRows" class="orderbook-rows"><p>호가를 불러오는 중입니다.</p></div></section><section class="market-data-card"><div class="data-card-head"><h2>최근 체결</h2><span id="tradesUpdated">—</span></div><div class="data-table-head"><span>체결시간</span><span>체결가(KRW)</span><span>체결량</span></div><div id="tradeRows" class="trades-rows"><p>체결 내역을 불러오는 중입니다.</p></div></section></div>
             <section class="market-data-card history-card"><div class="data-card-head"><h2>일별 시세</h2><span>빗썸 일봉 기준</span></div><div class="history-scroll"><table><thead><tr><th>일자</th><th>종가(KRW)</th><th>전일 대비</th><th>거래량</th></tr></thead><tbody id="historyRows"><tr><td colspan="4">일별 시세를 불러오는 중입니다.</td></tr></tbody></table></div></section>
           </div>
+          <aside class="paper-side trade-only" aria-label="BTC 주문">
+            <section class="paper-card">
+              <div class="paper-side-tabs" aria-label="거래 방향"><button data-side="buy" aria-pressed="true">매수</button><button data-side="sell" aria-pressed="false">매도</button></div>
+              <div class="paper-form">
+                <div class="paper-tabs" aria-label="주문 방식"><button data-kind="limit" aria-pressed="true">지정가</button><button data-kind="market" aria-pressed="false">시장가</button></div>
+                <p class="paper-line"><span id="paper-balance-label">주문 가능 원화</span><strong id="paper-balance">—</strong></p>
+                <label id="paper-price-field">주문 가격 (KRW)<input id="paper-price" inputmode="numeric" autocomplete="off" placeholder="0"></label>
+                <label>주문 수량 (BTC)<input id="paper-qty" inputmode="decimal" autocomplete="off" placeholder="0.00000000"></label>
+                <div class="paper-ratios" aria-label="잔고 비율"><button data-ratio="25">25%</button><button data-ratio="50">50%</button><button data-ratio="75">75%</button><button data-ratio="100">최대</button></div>
+                <div class="paper-estimate"><p>주문 금액 <b id="paper-gross">—</b></p><p>수수료 (0.05%) <b id="paper-fee">—</b></p><p><span id="paper-total-label">총 결제 금액</span><strong id="paper-total">—</strong></p></div>
+                <button class="button button-orange" id="paper-submit">로그인 후 주문하기</button><p id="paper-message" class="paper-hint" role="status"></p>
+              </div>
+            </section>
+            <section class="paper-card paper-inset"><h2>내 보유자산</h2><p class="paper-line"><span>KRW</span><b id="paper-krw">—</b></p><p class="paper-line"><span>BTC</span><b id="paper-btc">—</b></p><button class="paper-link" data-view="assets">자산 전체 보기 →</button></section>
+            <section class="paper-card paper-inset"><h2>내 주문</h2><div class="paper-tabs"><button data-filter="open" aria-pressed="true">미체결</button><button data-filter="history" aria-pressed="false">주문내역</button></div><div id="paper-orders"></div></section>
+          </aside>
           <aside class="exchange-sidebar"><div class="sidebar-search"><input id="marketSearch" type="search" placeholder="코인명/심볼 검색" aria-label="코인명 또는 심볼 검색"><span>⌕</span></div><div class="sidebar-tabs"><strong>원화 마켓</strong><span id="marketCount">— 종목</span></div><div class="sidebar-table-head"><span>한글명</span><span>현재가</span><span>전일대비</span></div><div id="marketListRows" class="sidebar-market-list"><p>마켓 목록을 불러오는 중입니다.</p></div><div class="sidebar-consult"><span>RKX CONSULTING</span><strong>시장 정보가 궁금하신가요?</strong><p>현재가와 시세 흐름을 확인하고 상담을 신청하세요.</p><button data-view="consult">상담 신청하기</button></div></aside>
         </div>
-        <p class="market-disclaimer">빗썸 공개 API의 참고용 시세입니다. 지연 또는 차이가 발생할 수 있으며, RKX에서는 주문·매매·입출금을 제공하지 않습니다.</p>
+        <p class="market-disclaimer">빗썸 공개 API의 참고용 시세입니다. 지연 또는 차이가 발생할 수 있으며, 거래 화면은 데모용으로 실제 주문 체결·입출금은 제공하지 않습니다.</p>
+      </div>
+    </section>
+
+    <section class="view market-page" id="view-assets">
+      <div class="market-subnav"><div class="wrap"><strong>RKX ACCOUNT</strong><span>내 모의 자산</span></div></div>
+      <div class="wrap market-workspace">
+        <div class="paper-intro"><small>MY ASSETS</small><h1>내 자산을 한눈에 관리하세요.</h1><p id="asset-account"></p></div>
+        <div id="asset-gate" class="paper-card paper-inset"><p id="asset-gate-text"></p><button data-modal="login" class="button button-orange small">로그인</button></div>
+        <div id="asset-content" hidden>
+          <div class="asset-metrics">
+            <article class="paper-card"><span>총 평가금액</span><strong id="asset-total">—</strong><small>원화와 BTC 평가금액</small></article>
+            <article class="paper-card"><span>누적 손익</span><strong id="asset-profit">—</strong><small>시작 자산 1억 원 대비</small></article>
+            <article class="paper-card"><span>주문 가능 KRW</span><strong id="asset-available">—</strong><small>미체결 주문 금액 제외</small></article>
+          </div>
+          <div class="asset-layout"><div class="asset-column">
+            <section class="paper-card"><h2 class="paper-head">보유 자산</h2><div class="paper-scroll"><table><thead><tr><th>자산</th><th>보유 수량</th><th>평가금액</th><th>평가손익</th><th>비중</th></tr></thead><tbody id="asset-rows"></tbody></table></div></section>
+            <section class="paper-card"><h2 class="paper-head">자산 비중</h2><div class="asset-allocation"><div class="asset-ring" aria-hidden="true"></div><div id="asset-shares"></div></div></section>
+            <section class="paper-card paper-inset"><h2>최근 주문</h2><div class="paper-tabs"><button data-filter="all" aria-pressed="true">전체</button><button data-filter="filled">체결</button><button data-filter="open">미체결</button></div><div id="asset-orders"></div></section>
+          </div><aside class="asset-column">
+            <section class="paper-card paper-inset"><h2>바로 거래하기</h2><p class="paper-hint">주문 가능한 원화와 BTC로 모의거래하세요.</p><button class="button button-orange small" data-view="trade">BTC 거래하기</button></section>
+            <section class="paper-card paper-inset"><h2>잔액 요약</h2><p class="paper-line"><span>KRW</span><b id="asset-krw">—</b></p><p class="paper-line"><span>BTC</span><b id="asset-btc">—</b></p></section>
+          </aside></div>
+        </div>
       </div>
     </section>
 
     <section class="view wrap inner-page" id="view-consult"><div class="page-heading"><span class="kicker">CUSTOMER CENTER</span><h1>무엇을 도와드릴까요?</h1><p>문의 유형을 선택해 상담을 접수하세요. 접수 내역은 로그인 후 확인할 수 있습니다.</p></div><div class="consult-grid"><div class="consult-main"><div class="consult-tabs"><button class="active" data-ticket-type="consultation">상담 접수</button><button data-ticket-type="phone">전화 상담</button></div><form id="ticketForm" class="form-card"><div id="ticketIntro" class="form-intro"><h2>상담 접수</h2><p>내용을 남겨주시면 담당자가 확인합니다.</p></div><label>문의 유형<select name="category" required><option value="">선택해 주세요</option><option value="market">시세·시장 정보</option><option value="account">계정·로그인</option><option value="service">서비스 이용</option><option value="other">기타 문의</option></select></label><label>제목<input name="subject" required minlength="3" maxlength="160" placeholder="문의 주제를 입력해 주세요"></label><label>상담 내용<textarea name="description" required minlength="10" maxlength="3000" rows="6" placeholder="상황과 문의 사항을 자세히 적어주세요. 민감한 인증 정보는 입력하지 마세요."></textarea></label><label id="preferredTimeField" class="hidden">희망 연락 시간<input name="preferredTime" maxlength="100" placeholder="예: 평일 오후 2~5시"></label><div id="recordingField" class="recording-control hidden"><button type="button" id="recordingToggle" aria-pressed="false">녹취 요청 안 함</button><input type="checkbox" name="recordingConsent" class="hidden"><p>녹취 요청을 켜면 전화 상담 녹음에 동의한 것으로 접수됩니다. 실제 녹음은 연결된 전화 상담 시스템에서 별도 진행됩니다.</p></div><button class="button button-orange form-submit" type="submit">상담 접수하기</button><p class="form-feedback" id="ticketFeedback" role="status"></p></form></div><aside class="consult-side"><div class="side-card orange-side"><span class="side-icon">✦</span><h3>상담이 필요하신가요?</h3><p>채팅으로 질문을 남기면 상담원이 메시지로 이어서 답변할 수 있습니다.</p><button class="button button-white" id="openChatFromConsult">채팅 상담 시작</button></div><div class="side-card"><h3>본인확인</h3><p>가입 후 실습용 본인확인을 진행할 수 있습니다. 샘플 인물과 합성 이미지만 사용해 주세요.</p><div id="identityStatus" class="status-pill">로그인 후 확인 가능</div><button class="button button-outline" id="openIdentityFromConsult" type="button">본인확인 시작</button></div><div class="side-card"><h3>전화 상담</h3><p>말결 상담 번호로 연결하거나 아래 전화 상담 탭에서 콜백을 요청할 수 있습니다. 통화 녹취가 진행될 수 있음을 미리 안내합니다.</p><p id="samplePhone" class="sample-phone">고객센터 예시 번호 <strong>02-1234-5678</strong><small>연결되지 않는 예시 번호입니다.</small></p><a id="partnerPhoneLink" class="button button-outline hidden" href="#">안내 확인 후 전화 연결</a><p id="partnerPhoneUnavailable" class="phone-hint">상담 번호 연동 준비 중 · 콜백 신청을 이용해 주세요.</p></div><div class="side-card"><h3>내 접수 내역</h3><div id="myTickets" class="my-tickets">로그인하면 상담 내역이 표시됩니다.</div></div></aside></div></section>
 
-    <section class="view wrap inner-page" id="view-process"><div class="page-heading"><span class="kicker">HOW IT WORKS</span><h1>상담 진행 안내</h1><p>RKX에서 신청한 상담은 아래 흐름으로 진행됩니다.</p></div><div class="steps"><div><span>01</span><h2>가입 정보 입력</h2><p>이름·이메일·비밀번호와 필수 동의 항목을 입력합니다.</p></div><div><span>02</span><h2>본인확인·계정 생성</h2><p>샘플 인물로 휴대폰·가상 증표·얼굴 이미지 단계를 완료하면 계정이 생성됩니다. 실제 신원 확인이 아닌 실습용 흐름입니다.</p></div><div><span>03</span><h2>상담 접수</h2><p>상담·전화 요청을 접수합니다. 접수번호와 필요한 최소 항목을 말결 상담 채널로 전달합니다.</p></div><div><span>04</span><h2>상담 이어가기</h2><p>채팅과 접수 상태를 확인하고, 추가 문의는 새 상담으로 남길 수 있습니다.</p></div></div><div class="process-note"><strong>서비스 범위</strong><p>이 사이트는 디지털 자산 관련 정보 확인과 상담 접수를 위한 컨설팅 플랫폼입니다. 입출금, 주문 체결, 자산 수탁 기능은 제공하지 않습니다.</p></div></section>
+    <section class="view wrap inner-page" id="view-process"><div class="page-heading"><span class="kicker">HOW IT WORKS</span><h1>상담 진행 안내</h1><p>RKX에서 신청한 상담은 아래 흐름으로 진행됩니다.</p></div><div class="steps"><div><span>01</span><h2>가입 정보 입력</h2><p>이름·이메일·비밀번호와 필수 동의 항목을 입력합니다.</p></div><div><span>02</span><h2>본인확인·계정 생성</h2><p>샘플 인물로 휴대폰·가상 증표·얼굴 이미지 단계를 완료하면 계정이 생성됩니다. 실제 신원 확인이 아닌 실습용 흐름입니다.</p></div><div><span>03</span><h2>상담 접수</h2><p>상담·전화 요청을 접수합니다. 접수번호와 필요한 최소 항목을 말결 상담 채널로 전달합니다.</p></div><div><span>04</span><h2>상담 이어가기</h2><p>채팅과 접수 상태를 확인하고, 추가 문의는 새 상담으로 남길 수 있습니다.</p></div></div><div class="process-note"><strong>서비스 범위</strong><p>시세 조회, BTC 모의거래와 상담을 이용할 수 있습니다. 모의 자산은 입출금하거나 실제 자산으로 교환할 수 없습니다.</p></div></section>
 
-<section class="view wrap inner-page" id="view-terms"><div class="page-heading"><span class="kicker">TERMS</span><h1>서비스 이용약관</h1><p>운영 전 검토 초안입니다.</p></div><div class="policy-card"><h2>RKX 서비스 이용약관 (초안)</h2><section><h3>서비스 목적</h3><p>RKX는 디지털 자산 시세 정보와 상담 접수 기능을 제공합니다. 이 서비스에서 자산 거래, 투자 권유, 자산 수탁은 제공하지 않습니다.</p></section><section><h3>계정과 이용</h3><p>가입 정보를 입력하고 필수 항목에 동의한 뒤 샘플 인물의 모의 본인확인 흐름을 모두 마치면 계정이 생성되며 로그인할 수 있습니다. 실제 신원 확인으로 사용할 수 없습니다. 다른 사람의 계정을 사용하거나 상담 기능을 남용해서는 안 됩니다.</p></section><section><h3>상담 연결</h3><p>상담 접수·채팅·전화 상담은 말결 연계 절차에 따라 진행됩니다. 실제 운영 조건과 연락처는 수탁사 계약 확정 후 고지합니다.</p></section></div></section>
+<section class="view wrap inner-page" id="view-terms"><div class="page-heading"><span class="kicker">TERMS</span><h1>서비스 이용약관</h1><p>운영 전 검토 초안입니다.</p></div><div class="policy-card"><h2>RKX 서비스 이용약관 (초안)</h2><section><h3>서비스 목적</h3><p>RKX는 디지털 자산 시세 정보, 가상 잔고를 이용한 모의거래와 상담 접수 기능을 제공합니다. 이 서비스에서 자산 거래, 투자 권유, 자산 수탁은 제공하지 않습니다.</p></section><section><h3>계정과 이용</h3><p>가입 정보를 입력하고 필수 항목에 동의한 뒤 샘플 인물의 모의 본인확인 흐름을 모두 마치면 계정이 생성되며 로그인할 수 있습니다. 실제 신원 확인으로 사용할 수 없습니다. 다른 사람의 계정을 사용하거나 상담 기능을 남용해서는 안 됩니다.</p></section><section><h3>상담 연결</h3><p>상담 접수·채팅·전화 상담은 말결 연계 절차에 따라 진행됩니다. 실제 운영 조건과 연락처는 수탁사 계약 확정 후 고지합니다.</p></section></div></section>
         <section class="view wrap inner-page" id="view-privacy"><div class="page-heading"><span class="kicker">PRIVACY</span><h1>개인정보처리방침</h1><p>서비스 운영을 위한 정책 초안입니다. 실제 운영 전 담당자·보유기간·수탁 계약 내용을 확정해야 합니다.</p></div><div class="policy-card"><h2>RKX 개인정보처리방침 (운영 전 검토 초안)</h2><section><h3>1. 처리 목적과 항목</h3><p>가입 신청 단계에서 이름, 이메일, 비밀번호 해시값과 동의 항목을 임시 보관합니다. 연락처는 본인확인 휴대폰 단계에서 입력받으며, 모든 실습용 본인확인 단계를 마친 뒤 계정에 저장합니다. 로그인 시 본인확인 상태와 실패 횟수를 처리합니다. 로그인 실패 2회부터 이미지 CAPTCHA로 자동입력을 확인합니다. 상담 접수·채팅: 고객이 입력한 상담 내용, 희망 연락 시간, 녹취 요청 동의 여부를 처리합니다. 말결 테스트 화면에서는 모의 녹취 파일과 재생·파기 이력을 처리할 수 있습니다. 모의 본인확인에서는 가상 성명·번호·발급일자와 신분증·얼굴 이미지를 제출합니다. RKX는 촬영 이미지를 DB에 저장하지 않고 단계별 판정에만 사용합니다. IJ-info 연동을 설정하면 촬영 이미지가 해당 테스트 서비스로 전송됩니다. 실물 증표나 실제 인물 사진을 입력하지 마세요.</p></section><section><h3>2. 보유 및 이용 기간</h3><p>계정·상담 데이터의 구체적인 보유기간은 운영 정책과 관련 법령 검토 후 확정하여 고지합니다. 모의 녹취는 설정된 보관기간이 지나면 파일을 삭제하고 이력을 남깁니다.</p></section><section><h3>3. 처리 위탁</h3><p>본인확인 실습 연계 대상: (주)인증정보평가(IJ-info). 상담 접수 연계 예정 수탁사: (주)말결(MK). 실제 전송 항목, 위탁 업무, 보유기간, 재위탁 여부는 계약과 연동 사양을 확정한 뒤 게시합니다.</p></section><section><h3>4. 이용자의 권리</h3><p>이용자는 개인정보 열람·정정·삭제·처리정지를 요청할 수 있습니다. 접수 창구와 처리 절차는 운영 개시 전 명시합니다.</p></section><section><h3>5. 안전성 확보 조치</h3><p>비밀번호 해시 저장, 고객·관리자·수탁사 권한 분리, 2회 실패 후 CAPTCHA, 로그인 세션 보호와 관리자 조회·다운로드 기록을 적용합니다. 운영 전 HTTPS와 보관·파기 절차를 구성합니다.</p></section><section><h3>6. 연락처 및 시행일</h3><p>개인정보 보호책임자, 담당 부서, 문의처, 시행일은 운영 주체가 확정 후 게시합니다.</p></section></div></section>
 
     <section class="view wrap inner-page" id="view-admin"><div class="page-heading"><span class="kicker">ADMIN CONSOLE</span><h1>관리자 조회</h1><p>마스킹된 회원 정보와 본인확인 상태, 상담 상태를 읽기 전용으로 확인합니다.</p></div><div class="admin-search-panel"><form data-admin-search="member"><label>회원번호<input name="key" required maxlength="32" placeholder="RKX 회원번호"></label><button type="submit">회원 조회</button></form><form data-admin-search="signup"><label>가입 신청번호<input name="key" required inputmode="numeric" maxlength="20" placeholder="신청번호"></label><button type="submit">신청 조회</button></form><form data-admin-search="ticket"><label>상담 접수번호<input name="key" required maxlength="32" placeholder="RKX- 접수번호"></label><button type="submit">상담 조회</button></form></div><div id="adminSearchResult" role="status"></div><div id="adminContent"><p>관리자 정보를 불러오는 중입니다.</p></div></section><section class="view wrap inner-page" id="view-partner"><div class="page-heading"><span class="kicker">MK PARTNER SIMULATOR</span><h1>말결 상담 운영</h1><p>수탁사 연동 전 상담 배정·채팅·모의 녹취를 시험하는 별도 권한 화면입니다.</p></div><div id="partnerContent"><p>상담 정보를 불러오는 중입니다.</p></div></section>
@@ -120,7 +162,7 @@
   <footer class="site-footer"><div class="wrap footer-top">
     <div><div class="footer-brand">R<span>K</span>X</div><p>디지털 자산거래를 위한<br>명확한 연결과 상담 경험</p>
       <p><strong>운영 정보</strong><br>주식회사 RKX<br>대표자 홍길동 · 개인정보 보호책임자 김가람<br>사업자등록번호 123-45-67890 · 통신판매업신고 2026-가상-1234<br>주소 서울특별시 가상구 예시로 12</p></div>
-    <div class="footer-links"><button data-view="market">시세</button><button data-view="consult">고객센터</button><button data-view="process">서비스 안내</button><button data-view="privacy">개인정보처리방침</button></div>
+    <div class="footer-links"><button data-view="trade">거래</button><button data-view="assets">자산</button><button data-view="market">시세</button><button data-view="consult">고객센터</button><button data-view="process">서비스 안내</button><button data-view="privacy">개인정보처리방침</button></div>
     <div class="footer-partners"><strong>PARTNER NETWORK</strong><span>(주)인증정보평가 · IJ-info</span><span>(주)말결 · MK</span><strong>고객지원</strong><span>고객센터 02-1234-5678</span><span>평일 09:00~18:00</span></div>
   </div><div class="wrap footer-bottom"><span>© RKX. All rights reserved.</span></div></footer>
 

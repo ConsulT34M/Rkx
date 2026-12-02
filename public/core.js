@@ -15,6 +15,16 @@ function toast(message) {
   const el = $('#toast'); el.textContent = message; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
 }
+function newRequestId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  // Local HTTP on a LAN still provides getRandomValues.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
 async function api(url, options = {}) {
   if (options.body && Object.getPrototypeOf(options.body) === Object.prototype) {
     options = { ...options, body: JSON.stringify(options.body) };
@@ -24,7 +34,7 @@ async function api(url, options = {}) {
   if (!response.ok) throw Object.assign(new Error(data.error || '요청에 실패했습니다.'), { status: response.status, captchaRequired: data.captchaRequired === true });
   return data;
 }
-const allowedViews = ['home', 'market', 'consult', 'process', 'privacy', 'terms', 'admin', 'partner'];
+const allowedViews = ['home', 'market', 'trade', 'assets', 'consult', 'process', 'privacy', 'terms', 'admin', 'partner'];
 function resetTicketDraft() {
   $('#ticketForm').reset();
   setTicketType('consultation');
@@ -37,12 +47,18 @@ function showView(view, { updateHistory = true } = {}) {
   if (view === 'partner' && state.user?.role !== 'partner') return toast('수탁사 담당자만 이용할 수 있습니다.');
   if (state.view === 'consult' && view !== 'consult') resetTicketDraft();
   state.view = view;
-  $$('.view').forEach(el => el.classList.toggle('active', el.id === `view-${view}`));
+  $$('.main-nav [data-view]').forEach(button => {
+    if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  $$('.view').forEach(el => el.classList.toggle('active', el.id === `view-${view === 'trade' ? 'market' : view}`));
   $('.main-nav').classList.remove('open'); $('#menuButton').setAttribute('aria-expanded', 'false');
   if (updateHistory && location.hash !== `#${view}`) history.pushState({ view }, '', `#${view}`);
   scrollTo({ top: 0, behavior: 'smooth' });
   if (view === 'consult') loadTickets();
-  if (view === 'market') window.marketUI.enter();
+  $('#view-market').classList.toggle('trading', view === 'trade');
+  if (view === 'market' || view === 'trade') window.marketUI.enter(view === 'trade');
+  window.dispatchEvent(new Event('rkx-view-changed'));
   if (view === 'admin') loadAdmin();
   if (view === 'partner') loadPartner();
 }
@@ -71,6 +87,7 @@ function renderHeader() {
   const panelOpen = !$('#chatPanel').classList.contains('hidden') || !$('#aiChatPanel').classList.contains('hidden');
   $('#chatLauncher').classList.toggle('hidden', panelOpen || (!!state.user && state.user.role !== 'customer'));
   renderPhone();
+  window.dispatchEvent(new Event('rkx-account-changed'));
 }
 function renderPhone() {
   if (!state.partnerPhone) return;

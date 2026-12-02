@@ -1,3 +1,4 @@
+import { ensureDemoWallet } from './demo-trading.js';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { passwordIssues } from './auth-policy.js';
@@ -226,6 +227,7 @@ export function mountSignupRoutes(app, { pool, route, limited }) {
           current.created_at, current.created_at, current.created_at]
       );
       userId = insert.insertId;
+      await ensureDemoWallet(connection, userId);
       await connection.execute('INSERT INTO sessions (token_hash,user_id,expires_at) VALUES (?,?,DATE_ADD(NOW(), INTERVAL 30 MINUTE))', [hash(sessionToken), userId]);
       await connection.execute("UPDATE signup_requests SET stage='completed',status='verified',password_hash='',token_hash=NULL,code_hash=NULL,completed_at=NOW() WHERE id=?", [current.id]);
       await connection.commit();

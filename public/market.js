@@ -181,7 +181,12 @@ window.marketUI = (() => {
     $('#tradeRows').innerHTML = '<p>체결 내역을 불러오는 중입니다.</p>';
     await Promise.allSettled([refreshDetail(), refreshChart(), refreshHistory()]);
   }
-  async function enter() {
+  async function enter(trading = false) {
+    if (trading && state.market !== 'KRW-BTC') {
+      state.market = 'KRW-BTC'; state.candles = []; state.hover = -1;
+      renderMarketList();
+      renderQuote(selectedTicker(), Date.now());
+    }
     if (!state.tickers.length) await refreshOverview();
     await Promise.allSettled([refreshDetail(), refreshChart(), refreshHistory()]);
   }

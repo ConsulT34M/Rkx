@@ -12,6 +12,7 @@ import { mountSignupRoutes } from './signup-routes.js';
 import { mountIdentityRoutes } from './identity-routes.js';
 import { inboxWidgetUrl } from './identity-service.js';
 import { createMkChat, isUuid, MkChatError } from './mk-chat.js';
+import { ensureDemoWallet, mountDemoTrading } from './demo-trading.js';
 import { supportRoutes } from './support-routes.js';
 
 const app = express();
@@ -211,7 +212,7 @@ async function captchaGate(req, res, attempts) {
 app.post('/api/auth/login', limited, route(async (req, res) => {
   const email = clean(req.body.email, 190).toLowerCase(), password = req.body.password;
   if (!validEmail(email) || typeof password !== 'string') return res.status(400).json({ error: '아이디와 비밀번호를 확인해 주세요.' });
-  const [[user]] = await pool.execute('SELECT id,password_hash,failed_login_attempts FROM users WHERE email=?', [email]);
+  const [[user]] = await pool.execute('SELECT id,role,password_hash,failed_login_attempts FROM users WHERE email=?', [email]);
   if (!user) {
     if (!await captchaGate(req, res, unknownFailureCount(email))) return;
     const attempts = recordUnknownFailure(email);
@@ -224,6 +225,7 @@ app.post('/api/auth/login', limited, route(async (req, res) => {
     return res.status(401).json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.', captchaRequired: captchaNeeded(updated.failed_login_attempts) });
   }
   await pool.execute('UPDATE users SET failed_login_attempts=0 WHERE id=?', [user.id]);
+  if (user.role === 'customer') await ensureDemoWallet(pool, user.id);
   await login(res, user.id);
   res.json({ user: await currentUserById(user.id) });
 }));
@@ -538,6 +540,12 @@ app.get('/api/market/chart', route(async (req, res) => {
   });
   res.json(data);
 }));
+mountDemoTrading(app, { pool, requireUser, role, route, getPrice: () => cachedMarket('demo-btc', 6000, async () => {
+  const [ticker] = await bithumb('/v1/ticker?markets=KRW-BTC');
+  const price = ticker?.trade_price;
+  if (!Number.isSafeInteger(price) || price <= 0) throw new Error('BTC price unavailable');
+  return price;
+}) });
 app.get('/api/health', route(async (_req, res) => { await pool.query('SELECT 1'); res.json({ ok: true }); }));
 app.use(express.static(path.join(root, 'public')));
 app.get('*', (_req, res) => res.sendFile(path.join(root, 'public', 'index.html')));
@@ -547,4 +555,3 @@ app.use((error, _req, res, _next) => {
   res.status(error.type === 'entity.too.large' ? 413 : 500).json({ error: error.type === 'entity.too.large' ? '파일 크기가 제한을 초과했습니다.' : '서버 오류가 발생했습니다.' });
 });
 app.listen(port, () => console.log(`RKX running at ${origin}`));
-

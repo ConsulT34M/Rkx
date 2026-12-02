@@ -3,16 +3,6 @@ let chatReadOnly = false;
 let chatRead = 0;
 let pendingMessage = null;
 
-function chatMessageId() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  // Local HTTP on a LAN still provides getRandomValues.
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6] & 15) | 64;
-  bytes[8] = (bytes[8] & 63) | 128;
-  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
-}
-
 function renderMessages(target, messages, mineRole = 'customer') {
   target.innerHTML = messages.length ? messages.map(m => `<div class="chat-bubble ${m.sender === mineRole ? 'mine' : ''}">${escapeHtml(m.body)}<small>${m.sender === 'partner' ? '말결 상담원' : '고객'} · ${when(m.created_at)}</small></div>`).join('') : '<div class="chat-empty">첫 메시지를 남겨주세요.</div>';
   target.scrollTop = target.scrollHeight;
@@ -83,7 +73,7 @@ async function submitChat(event) {
     }
     if (!pendingMessage || pendingMessage.body !== body || pendingMessage.userId !== userId ||
         (pendingMessage.caseId && currentChatCase && pendingMessage.caseId !== currentChatCase)) {
-      pendingMessage = { userId, body, caseId: currentChatCase, clientMessageId: chatMessageId() };
+      pendingMessage = { userId, body, caseId: currentChatCase, clientMessageId: newRequestId() };
     }
     const { caseId, clientMessageId } = pendingMessage;
     const result = await api('/api/chat', { method: 'POST', body: JSON.stringify({ body, caseId, clientMessageId }) });
