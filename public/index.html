@@ -6,26 +6,26 @@
   <meta name="theme-color" content="#f97316">
   <meta name="description" content="RKX 디지털 자산 시장 정보와 전문 상담 접수 플랫폼">
   <title>RKX | 디지털 자산 컨설팅</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/extras.css">
-  <link rel="stylesheet" href="/app-promo.css">
-  <link rel="stylesheet" href="/market.css">
-  <link rel="stylesheet" href="/trading.css">
-  <link rel="stylesheet" href="/captcha.css">
-  <link rel="stylesheet" href="/identity.css">
-  <link rel="stylesheet" href="/support.css">
-  <script src="/market.js" defer></script>
-  <script src="/captcha.js" defer></script>
-  <script src="/identity.js" defer></script>
-  <script src="/core.js" defer></script>
-  <script src="/auth.js" defer></script>
-  <script src="/consult.js" defer></script>
-  <script src="/chat.js" defer></script>
-  <script src="/support.js" defer></script>
-  <script src="/admin.js" defer></script>
-  <script src="/partner.js" defer></script>
-  <script src="/app.js" defer></script>
-  <script type="module" src="/trading.js"></script>
+  <link rel="stylesheet" href="/shared/style.css">
+  <link rel="stylesheet" href="/shared/extras.css">
+  <link rel="stylesheet" href="/features/home/app-promo.css">
+  <link rel="stylesheet" href="/features/market/market.css">
+  <link rel="stylesheet" href="/features/trading/trading.css">
+  <link rel="stylesheet" href="/features/auth/captcha.css">
+  <link rel="stylesheet" href="/features/identity/identity.css">
+  <link rel="stylesheet" href="/features/support/support.css">
+  <script src="/features/market/market.js" defer></script>
+  <script src="/features/auth/captcha.js" defer></script>
+  <script src="/features/identity/identity.js" defer></script>
+  <script src="/shared/core.js" defer></script>
+  <script src="/features/auth/auth.js" defer></script>
+  <script src="/features/support/consult.js" defer></script>
+  <script src="/features/support/chat.js" defer></script>
+  <script src="/features/support/support.js" defer></script>
+  <script src="/features/admin/admin.js" defer></script>
+  <script src="/features/partner/partner.js" defer></script>
+  <script src="/shared/app.js" defer></script>
+  <script type="module" src="/features/trading/trading.js"></script>
 </head>
 <body>
   <div class="notice-bar"><span class="live-dot"></span> 디지털 자산 시장 정보와 상담을 한 곳에서 <span class="notice-sep">·</span> <strong>RKX Cryptocurrency exchange</strong></div>
@@ -168,12 +168,12 @@
 
   <div id="supportDock" class="support-dock">
     <button type="button" class="chat-launcher support-launcher" id="chatLauncher" aria-label="상담 채널 선택" aria-expanded="false" aria-controls="supportMenu">
-      <svg aria-hidden="true" viewBox="0 0 32 32" width="34" height="34"><use href="/support-icons.svg#agent"></use></svg>
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="34" height="34"><use href="/features/support/support-icons.svg#agent"></use></svg>
     </button>
     <div id="supportMenu" class="support-menu" role="group" aria-label="상담 채널" hidden>
-      <button type="button" data-channel="ai"><svg aria-hidden="true"><use href="/support-icons.svg#spark"></use></svg><span>AI 채팅 상담</span><small></small></button>
-      <button type="button" data-channel="agent"><svg aria-hidden="true"><use href="/support-icons.svg#chat"></use></svg><span>상담원 채팅 문의</span></button>
-      <button type="button" data-channel="voice"><svg aria-hidden="true"><use href="/support-icons.svg#phone"></use></svg><span>전화 상담</span><small></small></button>
+      <button type="button" data-channel="ai"><svg aria-hidden="true"><use href="/features/support/support-icons.svg#spark"></use></svg><span>AI 채팅 상담</span><small></small></button>
+      <button type="button" data-channel="agent"><svg aria-hidden="true"><use href="/features/support/support-icons.svg#chat"></use></svg><span>상담원 채팅 문의</span></button>
+      <button type="button" data-channel="voice"><svg aria-hidden="true"><use href="/features/support/support-icons.svg#phone"></use></svg><span>전화 상담</span><small></small></button>
     </div>
   </div>
   <section class="chat-panel hidden" id="aiChatPanel" aria-labelledby="aiChatTitle">
@@ -188,7 +188,7 @@
   </section>
   <dialog id="voice-dialog" class="support-voice" aria-labelledby="voice-title" data-session-url="/api/support/voice/sessions" data-processor-url="/api/support/assets/voice-pcm.js" data-report-connection>
     <form method="dialog"><button class="dialog-close" aria-label="전화 상담 닫기">×</button></form>
-    <svg class="voice-mark" aria-hidden="true"><use href="/support-icons.svg#phone"></use></svg>
+    <svg class="voice-mark" aria-hidden="true"><use href="/features/support/support-icons.svg#phone"></use></svg>
     <h2 id="voice-title">전화 상담</h2><p>AI 상담원과 음성으로 대화합니다. 시작하면 마이크 음성이 OpenAI에 전달됩니다.</p>
     <label><input id="voice-consent" type="checkbox" aria-describedby="voice-retention"> 통화 녹취와 AI 요약에 동의합니다 (선택)</label>
     <small id="voice-retention">동의하면 말결에서 녹취를 저장하고 OpenAI로 요약합니다. 관리자와 담당 상담원이 확인하며, 삭제 또는 동의 철회 시까지 보관합니다.</small>

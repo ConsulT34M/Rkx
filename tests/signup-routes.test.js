@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountSignupRoutes } from '../signup-routes.js';
+import { mountSignupRoutes } from '../server/auth/signup-routes.js';
 
 test('a name outside the sample registry can reach identity but cannot create an account', async () => {
   const routes = new Map();

@@ -5,7 +5,7 @@ import {
   demoPerson, demoPeople, samplePersonByName, sampleMatches, demoCardSvg,
   parseDemoImage, partnerConfigured, partnerPartiallyConfigured,
   inboxUrl, inboxWidgetUrl, issuedPhoneCode, ijinfoRequest, verifyIjinfoSignature
-} from '../identity-service.js';
+} from '../server/identity/identity-service.js';
 
 const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lZkAAAAASUVORK5CYII=';
 

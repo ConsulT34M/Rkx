@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { createMkChat } from '../mk-chat.js';
+import { createMkChat } from '../server/support/mk-chat.js';
 
 test('고객이 종료된 방을 다시 조회하면 새 상담에 필요한 방 ID만 유지하고 대화는 비운다', async t => {
   const room = { case_id: randomUUID(), subject_ref: randomUUID() };

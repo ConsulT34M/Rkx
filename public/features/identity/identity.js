@@ -59,7 +59,7 @@
 
   async function loadTemplate() {
     if (root) return;
-    const response = await fetch('/identity.html', { cache: 'no-store' });
+    const response = await fetch('/features/identity/identity.html', { cache: 'no-store' });
     if (!response.ok) throw new Error('본인확인 화면을 불러올 수 없습니다.');
     const holder = document.createElement('div');
     holder.innerHTML = await response.text();

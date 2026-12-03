@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
-const people = JSON.parse(fs.readFileSync(new URL('./samples/people.json', import.meta.url), 'utf8')).people;
+const people = JSON.parse(fs.readFileSync(new URL('../../samples/people.json', import.meta.url), 'utf8')).people;
 const imageLimit = 5 * 1024 * 1024;
 
 export const demoPeople = Object.freeze(people.map(person => Object.freeze({ ...person })));
@@ -21,8 +21,8 @@ export function publicDemoPerson(person = demoPerson) {
   };
 }
 
-const cardTemplate = fs.readFileSync(new URL('./public/assets/demo-id-card.svg', import.meta.url), 'utf8');
-const faceTemplate = fs.readFileSync(new URL('./public/assets/demo-person.svg', import.meta.url), 'utf8');
+const cardTemplate = fs.readFileSync(new URL('../../public/assets/demo-id-card.svg', import.meta.url), 'utf8');
+const faceTemplate = fs.readFileSync(new URL('../../public/assets/demo-person.svg', import.meta.url), 'utf8');
 const xml = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[character]));
 export function demoCardSvg(person) {
   return cardTemplate.replaceAll('장민지', xml(person.name))

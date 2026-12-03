@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID, createHash } from 'node:crypto';
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
-import { samplePersonByName } from '../identity-service.js';
+import { samplePersonByName } from '../server/identity/identity-service.js';
 
 const demoPerson = samplePersonByName('박유진');
 

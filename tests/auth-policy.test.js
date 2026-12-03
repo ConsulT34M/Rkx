@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { passwordIssues } from '../auth-policy.js';
+import { passwordIssues } from '../server/auth/auth-policy.js';
 
 test('registration password requires length, both letter cases, and a symbol', () => {
   assert.deepEqual(passwordIssues('Abcdefg!'), []);

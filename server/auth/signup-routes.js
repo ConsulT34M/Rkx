@@ -1,11 +1,11 @@
-import { ensureDemoWallet } from './demo-trading.js';
+import { ensureDemoWallet } from '../trading/demo-trading.js';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { passwordIssues } from './auth-policy.js';
 import {
   publicDemoPerson, samplePersonByName, partnerConfigured, partnerPartiallyConfigured,
   sampleMatches, parseDemoImage, issuedPhoneCode, ijinfoRequest
-} from './identity-service.js';
+} from '../identity/identity-service.js';
 
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -241,4 +241,8 @@ export function mountSignupRoutes(app, { pool, route, limited }) {
     const [[user]] = await pool.execute('SELECT id,customer_key,name,email,phone,role,identity_status FROM users WHERE id=?', [userId]);
     res.status(201).json({ stage: 'completed', mode: record.mode, identityStatus: 'demo_verified', demo: true, user });
   }));
+}
+
+export async function expireSignupRequests(pool) {
+  await pool.execute("UPDATE signup_requests SET status='expired',password_hash='',token_hash=NULL,code_hash=NULL,completed_at=NOW() WHERE status='pending' AND expires_at<=NOW()");
 }

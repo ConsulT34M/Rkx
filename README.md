@@ -2,6 +2,13 @@
 
 HTML·CSS·JavaScript, Node.js/Express, MySQL 8로 만든 로컬 실행 프로젝트입니다. 시세와 상담, 고객 계정별 BTC 모의거래를 제공합니다.
 
+## 프로젝트 구조
+
+- [server/](server/) — 로그인·가입(`auth`), 본인확인(`identity`), 상담·채팅(`support`), 시세(`market`), 모의거래(`trading`), 관리자(`admin`), 수탁사(`partner`) API. `server.js`에서 각 모듈을 연결합니다.
+- [public/features/](public/features/) — 같은 기능명 아래에 화면 JS와 CSS를 모았습니다. 화면 이동과 공통 스타일은 [public/shared/](public/shared/)에 있습니다.
+- [db/migrations/](db/migrations/) — 기존 DB 업데이트용 SQL. 새 DB의 초기 스키마는 [database.sql](database.sql)입니다.
+- [scripts/](scripts/)는 실행 도구, [tests/](tests/)는 테스트, [docs/](docs/)는 운영·실습 안내서입니다.
+
 ## 화면과 권한
 
 | 기능 | 동작 |
@@ -16,9 +23,9 @@ HTML·CSS·JavaScript, Node.js/Express, MySQL 8로 만든 로컬 실행 프로�
 
 ## 실행
 
-Node.js 20 이상과 MySQL 8 서버가 필요합니다.
+Node.js 20 이상과 MySQL 8 서버가 필요합니다. 로컬 회원가입 실습은 [가입 안내서](docs/LOCAL_SIGNUP.md)를 참고하세요.
 
-1. 새 데이터베이스라면 MySQL에서 `database.sql`을 실행합니다. 기존 RKX DB라면 적용 내역을 확인한 뒤 `migration-002.sql`부터 `migration-008.sql`까지 필요한 파일을 순서대로 실행합니다. 실행 전 DB를 백업하세요.
+1. 새 데이터베이스라면 MySQL에서 `database.sql`을 실행합니다. 기존 RKX DB라면 적용 내역을 확인한 뒤 [migration-002.sql](db/migrations/migration-002.sql)부터 [migration-008.sql](db/migrations/migration-008.sql)까지 필요한 파일을 순서대로 실행합니다. 실행 전 DB를 백업하세요.
 2. MySQL에 `rkx_consulting` 접근 권한을 가진 전용 사용자를 만듭니다.
 3. `.env.example`을 `.env`로 복사해 DB 정보와 `APP_ORIGIN`을 설정합니다.
 4. `npm install`, `npm start`를 실행하고 `http://localhost:3000`을 엽니다.
@@ -55,7 +62,7 @@ npm run accounts:clear -- --yes
 
 ### RKX 화면과 IJ-info DIRECT 연동
 
-가입 정보를 입력하고 **다음으로**를 누르면 PDF 흐름에 맞춘 2열 본인확인 화면이 열립니다. 왼쪽에서 이름·13자리 가상번호·연락처와 인증번호를 입력하고, 오른쪽 휴대전화 화면에서 문자 알림(수신함 링크), 신분증 확인, 셀카 촬영을 진행합니다. 웹캠의 **촬영하기** 또는 파일 선택으로 PNG/JPEG 이미지(최대 5MB)를 제출할 수 있습니다. 카메라는 `localhost` 또는 HTTPS에서만 사용할 수 있습니다. `public/identity.html`, `identity.css`, `identity.js`가 이 화면을 담당합니다.
+가입 정보를 입력하고 **다음으로**를 누르면 PDF 흐름에 맞춘 2열 본인확인 화면이 열립니다. 왼쪽에서 이름·13자리 가상번호·연락처와 인증번호를 입력하고, 오른쪽 휴대전화 화면에서 문자 알림(수신함 링크), 신분증 확인, 셀카 촬영을 진행합니다. 웹캠의 **촬영하기** 또는 파일 선택으로 PNG/JPEG 이미지(최대 5MB)를 제출할 수 있습니다. 카메라는 `localhost` 또는 HTTPS에서만 사용할 수 있습니다. [본인확인 화면](public/features/identity/)에 이 화면의 HTML, CSS, JS가 있습니다.
 
 샘플 인물은 [IJ-info의 `samples/people.json`](https://github.com/ConsulT34M/IJ-info/blob/main/samples/people.json)에 있는 10명입니다. 예를 들어 1번 장민지와 10번 박유진을 사용할 수 있고, 분실 상태인 9번은 인증할 수 없습니다. `public/assets/demo-id-card.svg`와 `demo-person.svg`는 실습용 합성 그림입니다. 샘플 증표/얼굴 사용 버튼으로 이미지를 선택할 수도 있습니다. **실제 주민등록증·실제 얼굴 사진을 입력하지 마세요.** RKX는 제출 이미지를 DB나 파일로 보관하지 않고 요청 처리 중 메모리에만 둡니다.
 
@@ -65,15 +72,13 @@ npm run accounts:clear -- --yes
 
 기존 `POST /api/identity/callback`은 과거 가입 신청 자료를 처리하던 프로토타입 코드로 남아 있으며 새 흐름에서 호출되지 않습니다. 실제 운영 전에는 공식 휴대폰 확인, 실제 얼굴 판정, 수탁 계약과 보유·파기 정책을 별도로 완성해야 합니다.
 
-웹 코드는 기능별 파일로 나눴습니다. `public/core.js`는 화면 이동·공통 API, `auth.js`는 회원가입·로그인, `consult.js`는 상담 접수, `chat.js`는 고객 채팅, `admin.js`와 `partner.js`는 권한별 화면, `market.js`는 시세, `captcha.js`는 로그인 CAPTCHA, `identity.js`·`identity.html`·`identity.css`는 본인확인 화면을 담당합니다. 서버의 본인확인 프로토콜은 `identity-service.js`와 `identity-routes.js`로 분리했습니다.
-
 ### 말결 상담 접수·채팅
 
 오른쪽 아래 상담 버튼을 마우스로 가리키거나 누르면 세 채널이 열립니다. ‘AI 채팅 상담’의 대화는 MK 관리자 ‘AI → AI 채팅’에 저장됩니다. ‘상담원 채팅 문의’는 MK의 상담 운영 대기열로 연결됩니다. ‘전화 상담’은 고객이 마이크 사용을 허용하면 MK를 통해 브라우저에서 AI와 통화하며, 연결 기록은 ‘AI → AI 통화’에서 확인합니다. AI 사용 여부와 인사말은 MK의 ‘AI 설정’에서 관리합니다.
 
 AI 답변 아래에서 ‘해결됐어요’를 누르면 해결을 기록하고, ‘상담원 연결’을 누르면 실제 상담원 채팅방을 엽니다. 음성 상담에서도 AI가 답변한 뒤 ‘해결됐어요’를 눌러 통화를 마칠 수 있습니다. 일반 종료는 MK 대시보드에 결과 미확인으로 남습니다.
 
-RKX의 채팅창과 MK 상담원 포털은 같은 WEB 상담방을 사용합니다. 기존 RKX DB에는 `migration-007.sql`을 적용하고, RKX 서버의 `.env`에 `MK_BASE_URL`과 `MK_PARTNER_TOKEN`을 설정합니다. 토큰 값은 MK 서버의 `PARTNER_TOKEN`과 같아야 합니다. 고객이 채팅창을 열면 MK 대기열에 접수되고, MK 상담원이 수락해 답하면 RKX에 표시됩니다. 상담원이 상담을 종료하면 고객 채팅창에는 종료 안내만 표시됩니다. 고객이 ‘새 상담’을 누르면 빈 상담방이 열립니다.
+RKX의 채팅창과 MK 상담원 포털은 같은 WEB 상담방을 사용합니다. 기존 RKX DB에는 [migration-007.sql](db/migrations/migration-007.sql)을 적용하고, RKX 서버의 `.env`에 `MK_BASE_URL`과 `MK_PARTNER_TOKEN`을 설정합니다. 토큰 값은 MK 서버의 `PARTNER_TOKEN`과 같아야 합니다. 고객이 채팅창을 열면 MK 대기열에 접수되고, MK 상담원이 수락해 답하면 RKX에 표시됩니다. 상담원이 상담을 종료하면 고객 채팅창에는 종료 안내만 표시됩니다. 고객이 ‘새 상담’을 누르면 빈 상담방이 열립니다.
 
 로컬 MK의 기본 주소는 `https://127.0.0.1:8443`입니다. 자체 서명 인증서를 쓰면 MK Nginx의 공개 `cert.pem`을 RKX의 `.local/mk-tls/cert.pem`에 두고 `MK_CA_FILE=.local/mk-tls/cert.pem`을 설정합니다. RKX를 Docker Desktop에서 실행할 때는 `MK_DOCKER_BASE_URL=https://host.docker.internal:8443`을 사용합니다.
 

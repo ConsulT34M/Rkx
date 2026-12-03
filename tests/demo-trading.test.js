@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { amounts, maxBuy } from '../public/demo-math.js';
+import { amounts, maxBuy } from '../public/features/trading/demo-math.js';
 
 test('최대 매수는 원 단위 올림과 수수료를 포함해 잔고 안에서 가능한 마지막 사토시다', () => {
   for (const price of [80000000, 80446000, 123456789]) {

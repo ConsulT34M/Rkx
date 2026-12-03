@@ -1,7 +1,8 @@
 *
 !package.json
 !package-lock.json
-!*.js
+!server.js
+!server/
 !public/
 !samples/people.json
 !scripts/

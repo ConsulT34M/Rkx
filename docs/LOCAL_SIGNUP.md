@@ -1,6 +1,6 @@
 # Windows·macOS에서 박유진으로 RKX 실습 회원가입
 
-새 PC에 Git과 Docker Desktop을 설치하고 Docker Desktop을 실행한다. Windows에서는 PowerShell, macOS에서는 터미널을 사용한다. 두 저장소의 샘플은 버전에 따라 다를 수 있어 가입 화면과 두 실습 DB 모두 [RKX 기본 샘플](samples/people.json)의 박유진 정보를 그대로 사용한다.
+새 PC에 Git과 Docker Desktop을 설치하고 Docker Desktop을 실행한다. Windows에서는 PowerShell, macOS에서는 터미널을 사용한다. 두 저장소의 샘플은 버전에 따라 다를 수 있어 가입 화면과 두 실습 DB 모두 [RKX 기본 샘플](../samples/people.json)의 박유진 정보를 그대로 사용한다.
 
 ## 1. 두 저장소와 환경 파일 준비
 
@@ -117,6 +117,6 @@ IJ-info가 한 번만 출력하는 `X-Api-Key`를 `Rkx/.env`의 `IJINFO_API_KEY`
 docker compose up -d --no-deps --force-recreate --wait app
 ```
 
-[RKX](http://localhost:3000)에서 새 이메일과 이름 `박유진`으로 회원가입을 시작한다. 휴대폰 번호·가상 주민번호·신분증 발급일은 [기본 샘플](samples/people.json)의 박유진 항목을 사용한다. 오른쪽 휴대폰의 인증번호를 입력하고 실습용 신분증·셀카 단계를 마치면 계정이 생성된다. 성공 응답은 `POST /api/signup/identity/face`의 `201 Created`이며 얼굴 판정은 실습용 `demo_verified`다.
+[RKX](http://localhost:3000)에서 새 이메일과 이름 `박유진`으로 회원가입을 시작한다. 휴대폰 번호·가상 주민번호·신분증 발급일은 [기본 샘플](../samples/people.json)의 박유진 항목을 사용한다. 오른쪽 휴대폰의 인증번호를 입력하고 실습용 신분증·셀카 단계를 마치면 계정이 생성된다. 성공 응답은 `POST /api/signup/identity/face`의 `201 Created`이며 얼굴 판정은 실습용 `demo_verified`다.
 
 오른쪽 수신함만 `403`이면 Apache 로그에서 브라우저의 `/test-inbox/widget` 요청 IP를 확인한다. `IJ-info/.env`의 `STACK_TEST_INBOX_ALLOWED_IPS`에 해당 IP를 추가하고 `IJ-info` 폴더에서 `docker compose up -d --no-deps app`으로 반영한다.

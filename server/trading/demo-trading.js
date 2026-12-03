@@ -1,4 +1,4 @@
-import { amounts } from './public/demo-math.js';
+import { amounts } from '../../public/features/trading/demo-math.js';
 
 export function ensureDemoWallet(db, userId) {
   return db.execute('INSERT INTO demo_wallets (user_id) VALUES (?) ON DUPLICATE KEY UPDATE user_id=user_id', [userId]);

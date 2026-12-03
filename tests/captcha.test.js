@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captchaNeeded, createCaptcha, verifyCaptchaAnswer } from '../captcha.js';
+import { captchaNeeded, createCaptcha, verifyCaptchaAnswer } from '../server/auth/captcha.js';
 
 const id = '94acb21a-adae-4842-9f6d-abb8790d6f5c';
 const baseUrl = 'https://captcha.example/api/v1.0';
