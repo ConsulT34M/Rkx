@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RKX 거래하기 · UI Prototype</title>
+  <style>
+:root {
+      --ink: #1f252d;
+      --muted: #84909c;
+      --line: #e6ebef;
+      --ground: #f3f5f8;
+      --orange: #f97316;
+      --orange-soft: #fff1e7;
+      --blue: #2677d6;
+      --blue-soft: #edf5ff;
+      --green: #169b63;
+      --red: #e55045;
+      --dark: #232832;
+      --shadow: 0 1px 3px rgba(25, 36, 51, .05), 0 14px 36px rgba(25, 36, 51, .04);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ground); }
+    body { margin: 0; color: var(--ink); font-family: "Pretendard", "Noto Sans KR", system-ui, sans-serif; letter-spacing: -.025em; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
+    .site-header { height: 76px; background: #fff; border-bottom: 1px solid #e8ecef; }
+    .header-inner { height: 100%; display: flex; align-items: center; gap: 34px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; min-width: 190px; }
+    .brand img { width: 31px; height: 31px; object-fit: contain; }
+    .brand-mark { font-size: 29px; line-height: 1; font-weight: 900; letter-spacing: -.08em; }
+    .brand-mark span { color: var(--orange); }
+    .brand-sub { display: block; font-size: 9px; color: #8b949d; letter-spacing: .08em; margin-top: 4px; }
+    .main-nav { display: flex; align-items: center; gap: 32px; }
+    .main-nav a { color: #353b43; text-decoration: none; font-size: 14px; font-weight: 800; }
+    .main-nav a.active { color: var(--orange); }
+    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 13px; }
+    .text-button { border: 0; background: none; color: #353b43; font-size: 13px; font-weight: 800; }
+    .button { border: 0; border-radius: 7px; min-height: 42px; padding: 0 17px; font-size: 13px; font-weight: 800; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(25, 36, 51, .12); }
+    .button-dark { background: var(--dark); color: #fff; }
+    .button-orange { background: var(--orange); color: #fff; }
+    .button-outline { color: #4b5561; border: 1px solid #dce3e8; background: #fff; }
+    .market-bar { background: var(--dark); border-top: 3px solid var(--orange); color: #fff; }
+    .market-bar-inner { min-height: 51px; display: flex; align-items: center; gap: 19px; }
+    .market-bar strong { font-size: 12px; letter-spacing: .12em; }
+    .market-bar .divider { width: 1px; height: 14px; background: #555d67; }
+    .market-bar span { font-size: 12px; color: #bdc4cb; }
+    .prototype-chip { margin-left: auto; color: #ffae74 !important; letter-spacing: .08em; font-size: 10px !important; font-weight: 900; }
+    .trade-page { padding: 22px 0 72px; }
+    .page-intro { display: flex; align-items: end; justify-content: space-between; margin-bottom: 17px; }
+    .intro-eyebrow { display: block; color: var(--orange); font-size: 10px; font-weight: 900; letter-spacing: .14em; margin-bottom: 8px; }
+    .page-intro h1 { margin: 0; font-size: 27px; letter-spacing: -.06em; }
+    .page-intro p { margin: 0 0 2px; color: var(--muted); font-size: 12px; }
+    .asset-strip { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 17px 20px; margin-bottom: 14px; }
+    .coin { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #f7931a; font-size: 21px; font-weight: 900; }
+    .asset-name { display: flex; flex-direction: column; gap: 3px; min-width: 120px; }
+    .asset-name strong { font-size: 16px; }
+    .asset-name small { color: var(--muted); font-size: 11px; }
+    .asset-price { display: flex; flex-direction: column; gap: 2px; margin-left: 20px; }
+    .asset-price strong { font-size: 21px; letter-spacing: -.05em; }
+    .asset-price span { color: var(--red); font-size: 12px; font-weight: 800; }
+    .asset-stats { display: flex; gap: 25px; margin-left: auto; }
+    .asset-stat { display: flex; flex-direction: column; gap: 4px; }
+    .asset-stat span { color: var(--muted); font-size: 10px; }
+    .asset-stat strong { font-size: 12px; }
+    .trade-grid { display: grid; grid-template-columns: minmax(0, 1fr) 355px; gap: 14px; align-items: start; }
+    .left-column { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+    .chart-card { overflow: hidden; }
+    .card-head { min-height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { margin: 0; font-size: 15px; }
+    .card-head small { color: var(--muted); font-size: 10px; }
+    .intervals { display: flex; gap: 3px; }
+    .intervals button { border: 0; background: none; color: #8b949d; border-radius: 5px; padding: 7px 8px; font-size: 11px; font-weight: 800; }
+    .intervals button.active { color: var(--orange); background: var(--orange-soft); }
+    .chart { width: 100%; height: 310px; padding: 15px 18px 9px; }
+    .chart svg { width: 100%; height: 100%; overflow: visible; }
+    .chart-grid { stroke: #edf0f3; stroke-width: 1; }
+    .chart-area { fill: url(#area); }
+    .chart-line { fill: none; stroke: var(--orange); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .chart-dot { fill: #fff; stroke: var(--orange); stroke-width: 2; }
+    .chart-axis { fill: #9aa2ab; font-size: 10px; }
+    .chart-footer { display: flex; gap: 16px; padding: 0 18px 13px; color: #929aa4; font-size: 10px; }
+    .chart-footer b { color: #505a65; font-weight: 800; }
+    .chart-footer .up { color: var(--red); }
+    .market-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .table-head { min-height: 49px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .table-head h2 { margin: 0; font-size: 14px; }
+    .table-head span { color: var(--muted); font-size: 10px; }
+    .table-labels, .depth-row, .trade-row { display: grid; grid-template-columns: 1fr 1fr .65fr; gap: 7px; align-items: center; padding: 0 14px; }
+    .table-labels { height: 33px; color: #9ca5ad; background: #fafbfc; font-size: 10px; }
+    .table-labels span:not(:first-child), .depth-row span:not(:first-child), .trade-row span:not(:first-child) { text-align: right; }
+    .depth-row, .trade-row { height: 31px; border-bottom: 1px solid #f1f3f5; font-size: 11px; }
+    .depth-row.ask { color: var(--red); background: linear-gradient(to left, rgba(229,80,69,.08) var(--depth), transparent var(--depth)); }
+    .depth-row.bid { color: var(--blue); background: linear-gradient(to left, rgba(38,119,214,.08) var(--depth), transparent var(--depth)); }
+    .depth-row span, .trade-row span { color: #5e6873; }
+    .current-price { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; border-block: 1px solid var(--line); background: #fbfcfd; color: #87919b; font-size: 11px; }
+    .current-price strong { color: var(--ink); font-size: 12px; }
+    .up { color: var(--red) !important; }
+    .down { color: var(--blue) !important; }
+    .order-card { position: sticky; top: 18px; overflow: hidden; }
+    .order-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+    .order-tabs button { min-height: 49px; border: 0; border-bottom: 2px solid transparent; color: #919aa4; background: #fff; font-size: 14px; font-weight: 900; }
+    .order-tabs button.active.buy { color: var(--orange); border-bottom-color: var(--orange); background: #fffaf6; }
+    .order-tabs button.active.sell { color: var(--blue); border-bottom-color: var(--blue); background: #f7fbff; }
+    .order-body { padding: 18px; }
+    .order-type { display: flex; gap: 15px; margin-bottom: 18px; }
+    .order-type button { border: 0; padding: 0 0 7px; background: none; color: #9aa2ab; border-bottom: 2px solid transparent; font-size: 12px; font-weight: 800; }
+    .order-type button.active { color: #424b55; border-bottom-color: #424b55; }
+    .balance-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; color: var(--muted); font-size: 11px; }
+    .balance-line strong { color: var(--ink); }
+    .field { position: relative; margin-bottom: 12px; }
+    .field label { display: block; color: #78838e; font-size: 10px; font-weight: 800; margin-bottom: 6px; }
+    .field input { width: 100%; height: 42px; border: 1px solid #dfe5ea; border-radius: 6px; background: #fff; color: var(--ink); padding: 0 52px 0 12px; font-size: 13px; font-weight: 800; outline: 0; }
+    .field input:focus { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(249,115,22,.12); }
+    .field .suffix { position: absolute; right: 12px; bottom: 12px; color: #9aa3ac; font-size: 10px; font-weight: 800; }
+    .percent-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: -3px 0 14px; }
+    .percent-row button { border: 1px solid #e1e6ea; border-radius: 5px; color: #7f8993; background: #fff; min-height: 26px; font-size: 10px; font-weight: 800; transition: color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
+    .percent-row button:hover { color: var(--orange); border-color: #ffbd8c; }
+    .percent-row button.active { color: var(--orange); border-color: var(--orange); background: var(--orange-soft); box-shadow: inset 0 0 0 1px rgba(249, 115, 22, .08); }
+    .order-summary { display: flex; flex-direction: column; gap: 10px; margin: 17px 0; padding: 15px 13px; border-radius: 7px; background: #f8fafb; }
+    .summary-line { display: flex; justify-content: space-between; color: #7b858f; font-size: 11px; }
+    .summary-line strong { color: var(--ink); }
+    .summary-line.total { padding-top: 10px; border-top: 1px solid #e4e9ed; color: #424b55; font-weight: 800; }
+    .summary-line.total strong { font-size: 15px; }
+    .order-button { width: 100%; min-height: 46px; border-radius: 7px; border: 0; color: #fff; font-size: 13px; font-weight: 900; transition: transform .18s ease, box-shadow .18s ease; }
+    .order-button:hover { transform: translateY(-2px); box-shadow: 0 9px 20px rgba(25, 36, 51, .13); }
+    .order-button.buy { background: var(--orange); }
+    .order-button.sell { background: var(--blue); }
+    .order-note { margin: 12px 0 0; color: #9aa3ac; font-size: 10px; line-height: 1.55; text-align: center; }
+    .wallet-card { margin-top: 14px; padding: 18px; }
+    .wallet-card h2 { margin: 0 0 16px; font-size: 14px; }
+    .wallet-balance { display: flex; align-items: end; justify-content: space-between; margin-bottom: 15px; }
+    .wallet-balance span { color: var(--muted); font-size: 10px; }
+    .wallet-balance strong { font-size: 18px; }
+    .wallet-balance small { color: var(--muted); font-size: 10px; }
+    .wallet-row { display: flex; justify-content: space-between; padding-top: 11px; margin-top: 11px; border-top: 1px solid #eef1f3; font-size: 11px; }
+    .wallet-row span { color: var(--muted); }
+    .wallet-row strong { font-size: 11px; }
+    .orders-card { margin-top: 14px; overflow: hidden; }
+    .order-filter { display: flex; gap: 15px; }
+    .order-filter button { border: 0; background: none; padding: 5px 0; color: #99a2aa; font-size: 11px; font-weight: 800; }
+    .order-filter button.active { color: var(--orange); }
+    .empty-orders { padding: 30px 15px; color: #9aa3ac; font-size: 11px; text-align: center; line-height: 1.6; }
+    .toast { position: fixed; left: 50%; bottom: 25px; z-index: 10; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--dark); color: #fff; border-radius: 7px; padding: 13px 18px; font-size: 12px; box-shadow: 0 13px 32px rgba(25,36,51,.2); transition: opacity .22s ease, transform .22s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .prototype-note { margin-top: 16px; color: #89939d; font-size: 10px; line-height: 1.7; }
+    @media (max-width: 980px) {
+      .main-nav { gap: 18px; }
+      .asset-stats { gap: 13px; }
+      .trade-grid { grid-template-columns: minmax(0, 1fr) 320px; }
+    }
+    @media (max-width: 780px) {
+      .wrap { width: calc(100% - 32px); }
+      .site-header { height: 67px; }
+      .brand { min-width: auto; }
+      .brand-sub { display: none; }
+      .main-nav { display: none; }
+      .header-actions { gap: 7px; }
+      .header-actions .text-button { display: none; }
+      .header-actions .button { min-height: 36px; padding-inline: 12px; font-size: 11px; }
+      .market-bar-inner { min-height: 45px; gap: 9px; }
+      .market-bar span { font-size: 10px; }
+      .prototype-chip { font-size: 9px !important; }
+      .page-intro { display: block; }
+      .page-intro p { margin-top: 8px; }
+      .asset-strip { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+      .asset-price { margin-left: 4px; }
+      .asset-stats { width: 100%; margin-left: 45px; gap: 20px; overflow: auto; }
+      .trade-grid { grid-template-columns: 1fr; }
+      .order-card { position: static; order: -1; }
+      .market-tables { grid-template-columns: 1fr; }
+      .wallet-card { display: none; }
+    }
+    @media (max-width: 460px) {
+      .trade-page { padding-top: 15px; }
+      .page-intro h1 { font-size: 24px; }
+      .asset-strip { padding: 14px; }
+      .asset-stats { margin-left: 0; gap: 16px; }
+      .chart { height: 250px; padding-inline: 10px; }
+      .chart-footer { padding-inline: 12px; gap: 10px; font-size: 9px; }
+      .intervals button { padding-inline: 5px; }
+      .card-head, .table-head { padding-inline: 13px; }
+      .order-body { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#" aria-label="RKX 홈">
+        <img src="../public/assets/rkx-logo-v2.png" alt="">
+        <span class="brand-type"><span class="brand-mark">R<span>K</span>X</span><span class="brand-sub">Cryptocurrency exchange</span></span>
+      </a>
+      <nav class="main-nav" aria-label="주 메뉴">
+        <a href="#" class="active">거래</a><a href="asset-prototype.html">자산</a><a href="#">시세</a><a href="#">상담센터</a><a href="#">서비스 안내</a><a href="#">공지사항</a>
+      </nav>
+      <div class="header-actions"><button class="text-button">로그인</button><button class="button button-dark">회원가입</button></div>
+    </div>
+  </header>
+
+  <div class="market-bar"><div class="wrap market-bar-inner"><strong>RKX MARKET</strong><span class="divider" aria-hidden="true"></span><span>거래하기</span><span class="prototype-chip">UI PROTOTYPE · 주문은 저장되지 않습니다</span></div></div>
+
+  <main class="trade-page wrap">
+    <div class="page-intro"><div><span class="intro-eyebrow">SPOT TRADING</span><h1>원하는 가격에, 명확하게 거래하세요.</h1></div><p>빗썸 공개 시세를 참고한 거래 화면 시안입니다.</p></div>
+
+    <section class="asset-strip" aria-label="선택한 자산 정보">
+      <span class="coin">₿</span><div class="asset-name"><strong id="assetName">비트코인</strong><small id="assetCode">BTC/KRW</small></div>
+      <div class="asset-price"><strong id="assetPrice">80,446,000원</strong><span id="assetChange">-1.99% 전일 대비</span></div>
+      <div class="asset-stats"><div class="asset-stat"><span>고가</span><strong>82,130,000원</strong></div><div class="asset-stat"><span>저가</span><strong>79,820,000원</strong></div><div class="asset-stat"><span>거래량(24H)</span><strong>4,231.12 BTC</strong></div></div>
+    </section>
+
+    <div class="trade-grid">
+      <div class="left-column">
+        <section class="card chart-card" aria-labelledby="chart-title">
+          <div class="card-head"><h2 id="chart-title">BTC/KRW 차트</h2><div class="intervals" aria-label="차트 간격"><button>1분</button><button>30분</button><button class="active">1시간</button><button>4시간</button><button>일</button></div></div>
+          <div class="chart"><svg viewBox="0 0 820 260" role="img" aria-label="비트코인 가격 흐름 예시 차트"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f97316" stop-opacity=".22"></stop><stop offset="1" stop-color="#f97316" stop-opacity="0"></stop></linearGradient></defs><g><line class="chart-grid" x1="0" y1="28" x2="820" y2="28"></line><line class="chart-grid" x1="0" y1="78" x2="820" y2="78"></line><line class="chart-grid" x1="0" y1="128" x2="820" y2="128"></line><line class="chart-grid" x1="0" y1="178" x2="820" y2="178"></line><line class="chart-grid" x1="0" y1="228" x2="820" y2="228"></line><text class="chart-axis" x="748" y="24">82,000,000</text><text class="chart-axis" x="748" y="74">81,500,000</text><text class="chart-axis" x="748" y="124">81,000,000</text><text class="chart-axis" x="748" y="174">80,500,000</text><text class="chart-axis" x="748" y="224">80,000,000</text></g><path class="chart-area" d="M0 174 L36 168 L72 180 L108 148 L144 155 L180 136 L216 140 L252 122 L288 133 L324 104 L360 118 L396 110 L432 90 L468 101 L504 78 L540 96 L576 68 L612 74 L648 53 L684 63 L720 43 L756 56 L792 34 L820 44 L820 240 L0 240 Z"></path><path class="chart-line" d="M0 174 L36 168 L72 180 L108 148 L144 155 L180 136 L216 140 L252 122 L288 133 L324 104 L360 118 L396 110 L432 90 L468 101 L504 78 L540 96 L576 68 L612 74 L648 53 L684 63 L720 43 L756 56 L792 34 L820 44"></path><circle class="chart-dot" cx="792" cy="34" r="4"></circle></svg></div>
+          <div class="chart-footer"><span>시 <b>80,440,000</b></span><span>고 <b>82,130,000</b></span><span>저 <b>79,820,000</b></span><span>종 <b class="up">80,446,000</b></span><span>거래량 4,231 BTC</span></div>
+        </section>
+
+        <div class="market-tables">
+          <section class="card" aria-labelledby="orderbook-title"><div class="table-head"><h2 id="orderbook-title">호가</h2><span>실시간 스냅샷</span></div><div class="table-labels"><span>가격(KRW)</span><span>잔량(BTC)</span><span>구분</span></div><div class="depth-row ask" style="--depth: 70%"><strong>80,520,000</strong><span>0.3821</span><span>매도</span></div><div class="depth-row ask" style="--depth: 47%"><strong>80,480,000</strong><span>0.2140</span><span>매도</span></div><div class="depth-row ask" style="--depth: 29%"><strong>80,460,000</strong><span>0.1204</span><span>매도</span></div><div class="current-price">현재가 <strong>80,446,000원</strong></div><div class="depth-row bid" style="--depth: 56%"><strong>80,430,000</strong><span>0.2884</span><span>매수</span></div><div class="depth-row bid" style="--depth: 40%"><strong>80,410,000</strong><span>0.2017</span><span>매수</span></div><div class="depth-row bid" style="--depth: 25%"><strong>80,380,000</strong><span>0.0942</span><span>매수</span></div></section>
+          <section class="card" aria-labelledby="trades-title"><div class="table-head"><h2 id="trades-title">최근 체결</h2><span>최근 10건</span></div><div class="table-labels"><span>체결시간</span><span>체결가(KRW)</span><span>체결량</span></div><div class="trade-row"><span>14:32:18</span><span class="up">80,446,000</span><span>0.018</span></div><div class="trade-row"><span>14:32:16</span><span class="down">80,440,000</span><span>0.042</span></div><div class="trade-row"><span>14:32:11</span><span class="up">80,448,000</span><span>0.006</span></div><div class="trade-row"><span>14:32:04</span><span class="up">80,450,000</span><span>0.031</span></div><div class="trade-row"><span>14:31:58</span><span class="down">80,432,000</span><span>0.012</span></div><div class="trade-row"><span>14:31:50</span><span class="down">80,430,000</span><span>0.055</span></div><div class="trade-row"><span>14:31:44</span><span class="up">80,438,000</span><span>0.009</span></div></section>
+        </div>
+
+        <section class="card orders-card"><div class="table-head"><h2>내 주문</h2><div class="order-filter"><button class="active" data-order-filter="open">미체결</button><button data-order-filter="history">주문내역</button></div></div><div id="ordersBody" class="empty-orders">아직 제출한 주문이 없습니다.<br>주문 미리보기에서 내용을 확인한 뒤 제출할 수 있습니다.</div></section>
+        <p class="prototype-note">UI 프로토타입 기준. 실제 거래 연동 시 로그인·본인확인·잔고 조회·주문 검증·체결 상태·취소 흐름을 API로 연결해야 합니다.</p>
+      </div>
+
+      <aside>
+        <section class="card order-card" aria-labelledby="order-title">
+          <div class="order-tabs"><button class="active buy" data-side="buy">매수</button><button class="sell" data-side="sell">매도</button></div>
+          <div class="order-body"><div class="order-type"><button class="active" data-type="limit">지정가</button><button data-type="market">시장가</button></div><div class="balance-line"><span id="balanceLabel">주문 가능 KRW</span><strong id="balanceValue">72,000,000원</strong></div>
+            <div class="field price-field"><label for="priceInput">주문 가격</label><input id="priceInput" type="text" inputmode="numeric" value="80,446,000"><span class="suffix">KRW</span></div>
+            <div class="field"><label for="amountInput">주문 수량</label><input id="amountInput" type="text" inputmode="decimal" value="0.01"><span class="suffix">BTC</span></div>
+            <div class="percent-row"><button data-percent="25">25%</button><button data-percent="50">50%</button><button data-percent="75">75%</button><button data-percent="100">최대</button></div>
+            <div class="order-summary"><div class="summary-line"><span>주문 금액</span><strong id="orderAmount">804,460원</strong></div><div class="summary-line"><span>수수료 (0.05%)</span><strong id="orderFee">402원</strong></div><div class="summary-line total"><span>총 결제 금액</span><strong id="orderTotal">804,862원</strong></div></div>
+            <button class="order-button buy" id="orderButton">매수 주문 미리보기</button><p class="order-note">주문 제출 전 내용을 한 번 더 확인합니다.</p>
+          </div>
+        </section>
+        <section class="card wallet-card"><h2>내 보유자산</h2><div class="wallet-balance"><div><span>총 평가금액</span><strong>100,000,000원</strong></div><small>+1.24%</small></div><div class="wallet-row"><span>KRW</span><strong>72,000,000원</strong></div><div class="wallet-row"><span>BTC</span><strong>0.25000000 BTC</strong></div></section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+const state = { side: 'buy', type: 'limit', preview: false, percent: null };
+    const $ = (selector) => document.querySelector(selector);
+    const priceInput = $('#priceInput');
+    const amountInput = $('#amountInput');
+    const price = () => Number(priceInput.value.replace(/,/g, '')) || 0;
+    const amount = () => Number(amountInput.value.replace(/,/g, '')) || 0;
+    const money = (value) => `${Math.round(value).toLocaleString('ko-KR')}원`;
+    function setPercentState(value) {
+      state.percent = value;
+      document.querySelectorAll('[data-percent]').forEach((button) => {
+        const active = button.dataset.percent === value;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+    function recalc() {
+      const subtotal = state.type === 'market' ? amount() * 80446000 : price() * amount();
+      const fee = subtotal * .0005;
+      $('#orderAmount').textContent = money(subtotal);
+      $('#orderFee').textContent = money(fee);
+      $('#orderTotal').textContent = money(state.side === 'buy' ? subtotal + fee : subtotal - fee);
+      priceInput.value = price() ? price().toLocaleString('ko-KR') : '';
+      $('#orderButton').textContent = state.preview ? `${state.side === 'buy' ? '매수' : '매도'} 주문 제출하기` : `${state.side === 'buy' ? '매수' : '매도'} 주문 미리보기`;
+    }
+    function showToast(message) { const toast = $('#toast'); toast.textContent = message; toast.classList.add('show'); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2600); }
+    document.querySelectorAll('[data-side]').forEach((button) => button.addEventListener('click', () => {
+      state.side = button.dataset.side; state.preview = false; setPercentState(null);
+      document.querySelectorAll('[data-side]').forEach((item) => item.classList.toggle('active', item === button));
+      const orderButton = $('#orderButton'); orderButton.className = `order-button ${state.side}`; recalc();
+    }));
+    document.querySelectorAll('[data-type]').forEach((button) => button.addEventListener('click', () => {
+      state.type = button.dataset.type; state.preview = false; setPercentState(null);
+      document.querySelectorAll('[data-type]').forEach((item) => item.classList.toggle('active', item === button));
+      $('.price-field').style.display = state.type === 'market' ? 'none' : 'block'; recalc();
+    }));
+    [priceInput, amountInput].forEach((input) => input.addEventListener('input', () => { state.preview = false; setPercentState(null); recalc(); }));
+    document.querySelectorAll('[data-percent]').forEach((button) => button.addEventListener('click', () => {
+      const available = state.side === 'buy' ? 72000000 / (state.type === 'market' ? 80446000 : price()) : .25;
+      amountInput.value = (available * Number(button.dataset.percent) / 100).toFixed(8).replace(/0+$/, '').replace(/\.$/, ''); state.preview = false; setPercentState(button.dataset.percent); recalc();
+    }));
+    $('#orderButton').addEventListener('click', () => {
+      if (!state.preview) { state.preview = true; recalc(); showToast('주문 내용을 확인해 주세요.'); return; }
+      const sideLabel = state.side === 'buy' ? '매수' : '매도';
+      $('#ordersBody').innerHTML = `<div style="padding:17px 15px;display:flex;justify-content:space-between;align-items:center;font-size:11px"><span><b style="color:${state.side === 'buy' ? 'var(--orange)' : 'var(--blue)'}">${sideLabel}</b> · ${state.type === 'limit' ? '지정가' : '시장가'} · ${amountInput.value} BTC</span><span style="color:#9aa3ac">대기 중</span></div>`;
+      state.preview = false; recalc(); showToast(`${sideLabel} 주문이 제출된 것으로 표시되었습니다.`);
+    });
+    document.querySelectorAll('[data-order-filter]').forEach((button) => button.addEventListener('click', () => {
+      document.querySelectorAll('[data-order-filter]').forEach((item) => item.classList.toggle('active', item === button));
+      if (button.dataset.orderFilter === 'history') $('#ordersBody').textContent = '최근 주문내역이 없습니다.';
+      else if ($('#ordersBody').textContent === '최근 주문내역이 없습니다.') $('#ordersBody').innerHTML = '아직 제출한 주문이 없습니다.<br>주문 미리보기에서 내용을 확인한 뒤 제출할 수 있습니다.';
+    }));
+    recalc();
+  </script>
+</body>
+</html>

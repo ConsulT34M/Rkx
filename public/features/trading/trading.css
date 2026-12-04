@@ -1,5 +1,4 @@
-.main-nav [aria-current=page] { color: #c3550a; }
-.trade-only, .trading .exchange-sidebar, #view-market [hidden], #view-assets [hidden] { display: none !important; }
+.trade-only, .trading .exchange-sidebar, .paper-form [hidden], #view-assets [hidden] { display: none !important; }
 .trading .trade-only { display: block !important; }
 .trading .paper-side { display: grid !important; align-content: start; gap: 14px; min-width: 0; }
 .paper-intro { padding: 6px 0 18px; }
