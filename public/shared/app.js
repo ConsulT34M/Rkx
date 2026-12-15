@@ -59,10 +59,11 @@ $('#recordingToggle').addEventListener('click', () => {
 });
 function syncViewFromHistory() {
   const view = location.hash.slice(1) || 'home';
+  if (window.privacyPolicy.openFromHash(view)) return;
   if (view !== state.view) showView(view, { updateHistory: false });
 }
 window.addEventListener('popstate', syncViewFromHistory);
 window.addEventListener('hashchange', syncViewFromHistory);
 window.addEventListener('pageshow', () => { $('#loginForm').reset(); clearRegisterForm(); });
-refreshUser().then(() => { const initial = location.hash.slice(1); if (allowedViews.includes(initial)) showView(initial, { updateHistory: false }); });
+refreshUser().then(() => { const initial = location.hash.slice(1); if (window.privacyPolicy.openFromHash(initial)) return; if (allowedViews.includes(initial)) showView(initial, { updateHistory: false }); });
 loadPublicConfig(); window.marketUI.init();

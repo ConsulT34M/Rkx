@@ -1,0 +1,40 @@
+#view-privacy .page-heading{margin-bottom:28px}
+.privacy-doc{max-width:980px;color:#3c424a;font-size:14px;line-height:1.85}
+.privacy-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:#747b84;margin-bottom:22px}
+.privacy-badge{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:#fff1e6;color:#d96512;font-weight:700;font-size:12px}
+.privacy-intro{margin:0 0 32px;padding:24px 28px;border:1px solid #e9ebee;border-radius:12px;background:#fafbfc;color:#4f565f}
+
+.privacy-toc{margin-bottom:56px;padding:28px 32px;border:1px solid #e9ebee;border-radius:12px}
+.privacy-toc h2{font-size:17px;margin:0 0 16px}
+.privacy-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:40px}
+.privacy-toc li{break-inside:avoid;padding:4px 0}
+.privacy-toc a{color:#4f565f;text-decoration:none}
+.privacy-toc a:hover,.privacy-toc a:focus-visible{color:#ed6a10;text-decoration:underline}
+
+.privacy-article{scroll-margin-top:100px;padding:40px 0;border-top:1px solid #eceef0}
+.privacy-toc{scroll-margin-top:100px}
+.privacy-article h2{font-size:20px;letter-spacing:-.03em;margin:0 0 18px;color:#191c22}
+.privacy-article h3{font-size:15px;margin:26px 0 10px;color:#191c22}
+.privacy-article p{margin:0 0 10px}
+.privacy-article a{color:#ed6a10}
+.privacy-list,.privacy-bullets{margin:4px 0 14px;padding-left:22px}
+.privacy-list li,.privacy-bullets li{margin:4px 0}
+.privacy-list strong,.privacy-bullets strong{color:#191c22}
+
+.privacy-table{overflow-x:auto;margin:12px 0 18px;border-top:2px solid #191c22}
+.privacy-table table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;line-height:1.7}
+.privacy-table th,.privacy-table td{padding:12px 14px;border-bottom:1px solid #e9ebee;text-align:left;vertical-align:top;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:13px;height:auto}
+.privacy-table thead th{background:#f6f7f9;color:#191c22;font-weight:700;white-space:nowrap}
+.privacy-table tbody th{font-weight:600;color:#191c22;width:26%}
+
+.privacy-top{display:inline-block;margin-top:24px;padding:10px 18px;border:1px solid #dfe2e6;border-radius:8px;color:#4f565f;text-decoration:none;font-size:13px}
+.privacy-top:hover{border-color:#f97316;color:#ed6a10}
+
+@media(max-width:720px){
+  .privacy-intro{padding:18px}
+  .privacy-toc{padding:20px}
+  .privacy-toc ol{columns:1}
+  .privacy-article,.privacy-toc{scroll-margin-top:80px}
+  .privacy-article{padding:30px 0}
+  .privacy-article h2{font-size:18px}
+}
