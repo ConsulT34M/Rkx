@@ -49,6 +49,9 @@ test('the phone widget uses the configured browser address only in a partner dem
   const production = issuedPhoneCode(issued, { ...env, NODE_ENV: 'production' });
   assert.equal(production.inboxWidgetUrl, null);
   assert.equal(production.previewToken, null);
+  const forced = issuedPhoneCode(issued, { ...env, NODE_ENV: 'production', IJINFO_INBOX_WIDGET_FORCE: 'true' });
+  assert.equal(forced.inboxWidgetUrl, 'https://localhost:19443/test-inbox/widget');
+  assert.equal(forced.previewToken, issued.local_preview_token);
 });
 
 test('IJ-info DIRECT request signs exact body and mock CI uses sample number', async () => {

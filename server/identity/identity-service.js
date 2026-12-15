@@ -89,7 +89,9 @@ export function inboxUrl(env = process.env) {
 }
 
 export function inboxWidgetUrl(env = process.env) {
-  if (env.NODE_ENV === 'production' || !partnerConfigured(env)) return null;
+  // 시연용: IJINFO_INBOX_WIDGET_FORCE=true면 production에서도 폰 목업에 위젯을 띄운다.
+  const forced = env.IJINFO_INBOX_WIDGET_FORCE === 'true';
+  if ((env.NODE_ENV === 'production' && !forced) || !partnerConfigured(env)) return null;
   const url = new URL(inboxUrl(env));
   const inboxPath = url.pathname.replace(/\/+$/, '') || '/test-inbox';
   url.pathname = `${inboxPath}/widget`;
