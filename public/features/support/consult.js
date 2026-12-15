@@ -33,8 +33,8 @@ async function loadTickets() {
 }
 async function loadPublicConfig() {
   try {
-    const { partnerPhone, captchaAvailable } = await api('/api/public-config');
-    window.rkxCaptcha.configure(captchaAvailable);
+    const { partnerPhone, captchaAvailable, captchaEnabled } = await api('/api/public-config');
+    window.rkxCaptcha.configure(captchaAvailable, captchaEnabled);
     if (partnerPhone) {
       state.partnerPhone = partnerPhone;
       $('#samplePhone').classList.add('hidden');

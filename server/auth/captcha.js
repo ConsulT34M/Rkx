@@ -1,4 +1,6 @@
-export const captchaNeeded = attempts => Number(attempts) >= 2;
+// Fail closed: only an explicit server-side false disables CAPTCHA.
+export const captchaEnabledFromEnv = value => value !== 'false';
+export const captchaNeeded = (attempts, enabled = true) => enabled && Number(attempts) >= 2;
 
 export const validCaptchaId = id => typeof id === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
