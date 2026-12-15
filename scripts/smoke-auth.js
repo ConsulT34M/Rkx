@@ -110,28 +110,46 @@ try {
   assert.equal((await request('/api/auth/login', { email, password })).status, 200);
   assert.equal((await request('/api/auth/logout', {})).status, 200);
 
+  const config = await request('/api/public-config');
+  assert.equal(config.status, 200);
+  assert.equal(typeof config.body.captchaEnabled, 'boolean');
+  const captchaEnabled = config.body.captchaEnabled;
   const wrong1 = await request('/api/auth/login', { email, password: 'Incorrect!A8' });
   const wrong2 = await request('/api/auth/login', { email, password: 'Incorrect!A8' });
   assert.equal(wrong1.status, 401);
   assert.equal(wrong1.body.captchaRequired, false);
   assert.equal(wrong2.status, 401);
-  assert.equal(wrong2.body.captchaRequired, true);
+  assert.equal(wrong2.body.captchaRequired, captchaEnabled);
   const challenge = await request('/api/captcha');
-  assert.equal(challenge.status, 200);
-  assert.match(challenge.body.img, /^data:image\/jpeg;base64,/);
-  const wrongCaptcha = await request('/api/auth/login', {
-    email, password, captchaId: challenge.body.id, captchaAnswer: '0000000000000000'
-  });
-  assert.equal(wrongCaptcha.status, 403);
-  assert.equal(wrongCaptcha.body.captchaRequired, true);
+  if (captchaEnabled) {
+    assert.equal(challenge.status, 200);
+    assert.match(challenge.body.img, /^data:image\/jpeg;base64,/);
+    const wrongCaptcha = await request('/api/auth/login', {
+      email, password, captchaId: challenge.body.id, captchaAnswer: '0000000000000000'
+    });
+    assert.equal(wrongCaptcha.status, 403);
+    assert.equal(wrongCaptcha.body.captchaRequired, true);
+  } else {
+    assert.equal(config.body.captchaAvailable, false);
+    assert.equal(challenge.status, 404);
+    const wrong3 = await request('/api/auth/login', { email, password: 'Incorrect!A8' });
+    assert.equal(wrong3.status, 401);
+    assert.equal(wrong3.body.captchaRequired, false);
+  }
   const [[failureState]] = await db.execute('SELECT failed_login_attempts FROM users WHERE email=?', [email]);
   assert.equal(failureState.failed_login_attempts, 2);
   const [legacyLockColumn] = await db.query("SHOW COLUMNS FROM users LIKE 'locked_until'");
   if (legacyLockColumn.length) {
     await db.execute('UPDATE users SET locked_until=DATE_ADD(NOW(), INTERVAL 30 MINUTE) WHERE email=?', [email]);
     const legacyLockedRetry = await request('/api/auth/login', { email, password });
-    assert.equal(legacyLockedRetry.status, 403);
-    assert.equal(legacyLockedRetry.body.captchaRequired, true);
+    assert.equal(legacyLockedRetry.status, captchaEnabled ? 403 : 200);
+    if (captchaEnabled) assert.equal(legacyLockedRetry.body.captchaRequired, true);
+  }
+  if (!captchaEnabled) {
+    assert.equal((await request('/api/auth/login', { email, password })).status, 200);
+    assert.equal((await request('/api/auth/logout', {})).status, 200);
+    const [[resetState]] = await db.execute('SELECT failed_login_attempts FROM users WHERE email=?', [email]);
+    assert.equal(resetState.failed_login_attempts, 0);
   }
   await db.execute("INSERT INTO users (name,email,phone,password_hash,role,identity_status) VALUES (?,?,?,?, 'admin','verified')", ['테스트 관리자', adminEmail, '01000000000', await bcrypt.hash(password, 12)]);
   assert.equal((await request('/api/auth/login', { email: adminEmail, password })).status, 200);

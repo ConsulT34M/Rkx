@@ -4,15 +4,17 @@ import { pool } from '../core/database.js';
 import { route, clean } from '../core/http.js';
 import { currentUser, login, logout } from './session.js';
 import { expireSignupRequests } from './signup-routes.js';
-import { captchaNeeded, createCaptcha, validCaptchaId, verifyCaptchaAnswer } from './captcha.js';
+import { captchaEnabledFromEnv, captchaNeeded, createCaptcha, validCaptchaId, verifyCaptchaAnswer } from './captcha.js';
 import { ensureDemoWallet } from '../trading/demo-trading.js';
 
 const recentAttempts = new Map();
 const recentCaptchaRequests = new Map();
 const unknownLoginFailures = new Map();
 
+const captchaEnabled = captchaEnabledFromEnv(process.env.CAPTCHA_ENABLED);
+const captchaRequired = attempts => captchaNeeded(attempts, captchaEnabled);
 const captchaApiUrl = (process.env.CERN_CAPTCHA_API_URL || '').trim().replace(/\/+$/, '');
-if (captchaApiUrl) {
+if (captchaEnabled && captchaApiUrl) {
   const url = new URL(captchaApiUrl);
   if (url.username || url.password || url.search || url.hash ||
       !(url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)))) {
@@ -63,7 +65,7 @@ function recordUnknownFailure(email) {
   return unknownFailureCount(email);
 }
 async function captchaGate(req, res, attempts) {
-  if (!captchaNeeded(attempts)) return true;
+  if (!captchaRequired(attempts)) return true;
   if (!captchaApiUrl) {
     res.status(503).json({ error: 'CAPTCHA 설정이 필요합니다. 관리자에게 문의해 주세요.', captchaRequired: true });
     return false;
@@ -99,13 +101,13 @@ export function mountAuthRoutes(app) {
     if (!user) {
       if (!await captchaGate(req, res, unknownFailureCount(email))) return;
       const attempts = recordUnknownFailure(email);
-      return res.status(401).json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.', captchaRequired: captchaNeeded(attempts) });
+      return res.status(401).json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.', captchaRequired: captchaRequired(attempts) });
     }
     if (!await captchaGate(req, res, user.failed_login_attempts)) return;
     if (!await bcrypt.compare(password, user.password_hash)) {
       await pool.execute('UPDATE users SET failed_login_attempts=LEAST(failed_login_attempts+1,2) WHERE id=?', [user.id]);
       const [[updated]] = await pool.execute('SELECT failed_login_attempts FROM users WHERE id=?', [user.id]);
-      return res.status(401).json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.', captchaRequired: captchaNeeded(updated.failed_login_attempts) });
+      return res.status(401).json({ error: '아이디 또는 비밀번호가 올바르지 않습니다.', captchaRequired: captchaRequired(updated.failed_login_attempts) });
     }
     await pool.execute('UPDATE users SET failed_login_attempts=0 WHERE id=?', [user.id]);
     if (user.role === 'customer') await ensureDemoWallet(pool, user.id);
@@ -118,9 +120,10 @@ export function mountAuthRoutes(app) {
 
   app.get('/api/public-config', (_req, res) => {
     const phone = process.env.MK_PHONE_NUMBER || '';
-    res.json({ partnerPhone: /^[0-9+\-]{8,20}$/.test(phone) ? phone : null, captchaAvailable: Boolean(captchaApiUrl) });
+    res.json({ partnerPhone: /^[0-9+\-]{8,20}$/.test(phone) ? phone : null, captchaEnabled, captchaAvailable: captchaEnabled && Boolean(captchaApiUrl) });
   });
   app.get('/api/captcha', limitedCaptcha, route(async (_req, res) => {
+    if (!captchaEnabled) return res.status(404).json({ error: 'CAPTCHA가 비활성화되어 있습니다.' });
     if (!captchaApiUrl) return res.status(503).json({ error: 'CAPTCHA 설정이 필요합니다.' });
     try {
       res.json(await createCaptcha({ baseUrl: captchaApiUrl }));
@@ -129,6 +132,7 @@ export function mountAuthRoutes(app) {
     }
   }));
   app.get('/api/captcha/audio/:id', limitedCaptcha, route(async (req, res) => {
+    if (!captchaEnabled) return res.status(404).end();
     if (!captchaApiUrl) return res.status(503).end();
     if (!validCaptchaId(req.params.id)) return res.status(400).end();
     try {

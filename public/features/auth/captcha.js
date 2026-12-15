@@ -5,6 +5,7 @@ window.rkxCaptcha = (() => {
   const image = document.querySelector('#captchaImage');
   const answer = document.querySelector('#captchaAnswer');
   const audio = document.querySelector('#captchaAudio');
+  let enabled = true;
   let available = false;
   let challengeId = null;
   let issuedAt = 0;
@@ -47,6 +48,7 @@ window.rkxCaptcha = (() => {
   }
 
   function show() {
+    if (!enabled) return hide();
     required = true;
     sessionStorage.setItem(storageKey, '1');
     panel.classList.remove('hidden');
@@ -76,8 +78,10 @@ window.rkxCaptcha = (() => {
     const value = answer.value.trim();
     return required && challengeId && value ? { captchaId: challengeId, captchaAnswer: value } : null;
   }
-  function configure(isAvailable) {
-    available = isAvailable === true;
+  function configure(isAvailable, isEnabled = true) {
+    enabled = isEnabled !== false;
+    available = enabled && isAvailable === true;
+    if (!enabled) return hide();
     if (required) show();
   }
   document.querySelector('#captchaRefresh').addEventListener('click', reset);
